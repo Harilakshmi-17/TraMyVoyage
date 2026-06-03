@@ -6,3 +6,12 @@ media/uploads/
 *.pt
 runs/
 
+
+.venv/
+venv/
+*.pth
+*.h5
+__pycache__/
+*.pyc
+.env
+
