@@ -2,3 +2,7 @@
 *.mp4
 media/uploads/
 
+
+*.pt
+runs/
+
