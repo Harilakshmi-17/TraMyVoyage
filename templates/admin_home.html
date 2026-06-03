@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackMyVoyage - Admin Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .ocean-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(30, 58, 138, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at center, rgba(147, 197, 253, 0.1) 0%, transparent 50%);
+            animation: oceanFlow 15s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+        .luxury-particles { position: fixed; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .gold-particle {
+            position: absolute; width: 4px; height: 4px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 50%; box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+            animation: luxuryFloat 12s ease-in-out infinite;
+        }
+        .gold-particle:nth-child(1) { left: 10%; top: 15%; animation-delay: 0s; }
+        .gold-particle:nth-child(2) { left: 90%; top: 25%; animation-delay: 3s; }
+        .gold-particle:nth-child(3) { left: 20%; top: 75%; animation-delay: 6s; }
+        .gold-particle:nth-child(4) { left: 80%; top: 85%; animation-delay: 9s; }
+        .gold-particle:nth-child(5) { left: 50%; top: 40%; animation-delay: 12s; }
+
+        .dashboard-container { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .premium-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+            backdrop-filter: blur(20px);
+            border-right: 2px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.3), inset -1px 0 0 rgba(255,255,255,0.05);
+            position: fixed; height: 100vh; left: 0; top: 0; z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+        .sidebar-header { padding: 30px 25px; border-bottom: 1px solid rgba(148,163,184,0.1); position: relative; }
+        .logo-container { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .logo-icon { font-size: 36px; animation: shipFloat 4s ease-in-out infinite; }
+        .logo-text {
+            font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .admin-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f2937;
+            padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-left: 10px;
+        }
+        .sidebar-compass {
+            position: absolute; top: 15px; right: 15px; width: 40px; height: 40px;
+            background: linear-gradient(145deg, #fbbf24, #f59e0b); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+            animation: compassSpin 30s linear infinite; box-shadow: 0 4px 15px rgba(251,191,36,0.3);
+        }
+        .sidebar-compass::after { content: '🧭'; }
+        .nav-menu { padding: 20px 0; }
+        .nav-section { margin-bottom: 30px; }
+        .nav-section-title {
+            color: #94a3b8; font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 1px; padding: 0 25px 15px;
+            border-bottom: 1px solid rgba(148,163,184,0.1); margin-bottom: 15px;
+        }
+        .nav-item { margin-bottom: 5px; position: relative; }
+        .nav-link {
+            display: flex; align-items: center; gap: 15px; padding: 18px 25px;
+            color: #cbd5e1; text-decoration: none; font-weight: 500; font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; border-left: 3px solid transparent;
+        }
+        .nav-link::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+            background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.2));
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #f1f5f9;
+            background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(245,158,11,0.1));
+            border-left-color: #fbbf24; transform: translateX(5px);
+        }
+        .nav-link:hover::before, .nav-link.active::before { width: 100%; }
+        .nav-icon { font-size: 20px; width: 24px; text-align: center; }
+
+        /* Main */
+        .main-content { flex: 1; margin-left: 280px; min-height: 100vh; position: relative; }
+        .top-bar {
+            background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(30,41,59,0.9));
+            backdrop-filter: blur(20px); border-bottom: 1px solid rgba(148,163,184,0.1);
+            padding: 20px 40px; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .top-bar-content { display: flex; justify-content: space-between; align-items: center; }
+        .page-title {
+            font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600;
+            color: #f1f5f9; display: flex; align-items: center; gap: 15px;
+        }
+        .breadcrumb { color: #94a3b8; font-size: 14px; margin-top: 5px; }
+        .user-profile { display: flex; align-items: center; gap: 15px; }
+        .profile-avatar {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            box-shadow: 0 4px 15px rgba(251,191,36,0.3);
+        }
+        .profile-info { text-align: right; }
+        .profile-name { color: #f1f5f9; font-weight: 600; font-size: 16px; }
+        .profile-role { color: #94a3b8; font-size: 12px; }
+
+        /* Content */
+        .dashboard-content { padding: 40px; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; margin-bottom: 40px;
+        }
+        .stat-card {
+            background: linear-gradient(145deg, rgba(15,23,42,0.8), rgba(30,41,59,0.8));
+            backdrop-filter: blur(20px); border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 20px; padding: 30px; position: relative; overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .stat-icon { font-size: 36px; margin-bottom: 15px; display: block; }
+        .stat-number { font-size: 32px; font-weight: 700; color: #fcfcfc; margin-bottom: 5px; }
+        .stat-label { color: #94a3b8; font-size: 14px; font-weight: 500; }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(145deg, rgba(15,23,42,0.8), rgba(30,41,59,0.8));
+            backdrop-filter: blur(20px); border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 20px; padding: 40px; text-align: center;
+            position: relative; overflow: hidden; margin-bottom: 40px;
+        }
+        .welcome-section::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(251,191,36,0.1) 0%, transparent 70%);
+            animation: welcomeGlow 6s ease-in-out infinite alternate;
+        }
+        .welcome-title {
+            font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 15px; position: relative; z-index: 1;
+        }
+        .welcome-subtitle { color: #94a3b8; font-size: 18px; position: relative; z-index: 1; }
+
+        /* ===== USER STATUS TABLE SECTION ===== */
+        .section-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600;
+            color: #f1f5f9; display: flex; align-items: center; gap: 10px;
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            background: linear-gradient(145deg, rgba(15,23,42,0.8), rgba(30,41,59,0.8));
+            backdrop-filter: blur(20px); border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 14px; padding: 16px 20px;
+            display: flex; gap: 12px; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap;
+        }
+        .search-box {
+            flex: 1; min-width: 180px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(148,163,184,0.2);
+            border-radius: 8px; padding: 9px 14px; color: #f1f5f9;
+            font-size: 13px; font-family: 'Inter', sans-serif; transition: border-color 0.3s;
+        }
+        .search-box:focus { outline: none; border-color: #fbbf24; }
+        .search-box::placeholder { color: #64748b; }
+        .filter-select {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(148,163,184,0.2);
+            border-radius: 8px; padding: 9px 14px; color: #f1f5f9;
+            font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .filter-select:focus { outline: none; border-color: #fbbf24; }
+        .filter-select option { background: #1e293b; }
+        .filter-label { color: #94a3b8; font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+        /* Table card */
+        .table-card {
+            background: linear-gradient(145deg, rgba(15,23,42,0.8), rgba(30,41,59,0.8));
+            backdrop-filter: blur(20px); border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 20px; overflow: hidden;
+        }
+        .table-card-header {
+            padding: 18px 24px; border-bottom: 1px solid rgba(148,163,184,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-card-title { font-size: 16px; font-weight: 600; color: #f1f5f9; }
+        .table-count-badge {
+            background: rgba(251,191,36,0.15); color: #fbbf24;
+            border: 1px solid rgba(251,191,36,0.3);
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: rgba(255,255,255,0.03); }
+        th {
+            padding: 13px 16px; text-align: left; color: #94a3b8;
+            font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(148,163,184,0.1); white-space: nowrap;
+        }
+        tbody tr {
+            border-bottom: 1px solid rgba(148,163,184,0.06);
+            transition: background 0.2s;
+        }
+        tbody tr:hover { background: rgba(255,255,255,0.04); }
+        td { padding: 13px 16px; color: #cbd5e1; font-size: 13px; vertical-align: middle; }
+
+        /* User cell */
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; flex-shrink: 0; color: #fff;
+        }
+        .av-admin  { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f2937; }
+        .av-auth   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .av-owner  { background: linear-gradient(135deg, #10b981, #059669); }
+        .av-user   { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .u-name  { color: #f1f5f9; font-weight: 600; font-size: 13px; }
+        .u-email { color: #64748b; font-size: 11px; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 9px; border-radius: 20px;
+            font-size: 11px; font-weight: 600; white-space: nowrap;
+        }
+        .bdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+        .b-online  { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .b-online .bdot  { background: #10b981; box-shadow: 0 0 5px #10b981; animation: bpulse 2s infinite; }
+        .b-offline { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+        .b-offline .bdot { background: #475569; }
+        .b-never   { background: rgba(100,116,139,0.1); color: #64748b; border: 1px solid rgba(100,116,139,0.2); }
+
+        .b-active   { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        .b-inactive { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+        .b-super  { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+        .b-staff  { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+        .b-reg    { background: rgba(148,163,184,0.08); color: #94a3b8; border: 1px solid rgba(148,163,184,0.15); }
+
+        .b-authority { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); }
+        .b-shipowner { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+
+        .ts-date { color: #94a3b8; font-size: 12px; }
+        .ts-time { color: #475569; font-size: 11px; }
+        .never-txt { color: #475569; font-style: italic; font-size: 11px; }
+
+        /* Mobile toggle */
+        .mobile-toggle {
+            display: none; position: fixed; top: 20px; left: 20px; z-index: 1100;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f2937;
+            border: none; padding: 12px; border-radius: 10px; font-size: 18px;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(251,191,36,0.3);
+        }
+
+        /* Animations */
+        @keyframes oceanFlow { 0% { transform: translate(-30px,-15px) rotate(-1deg); } 100% { transform: translate(30px,15px) rotate(1deg); } }
+        @keyframes luxuryFloat { 0%,100% { transform: translateY(0) scale(1); opacity: 0.6; } 50% { transform: translateY(-40px) scale(1.1); opacity: 1; } }
+        @keyframes shipFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes compassSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes welcomeGlow { 0% { opacity: 0.5; transform: rotate(0deg); } 100% { opacity: 0.8; transform: rotate(180deg); } }
+        @keyframes bpulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        @media (max-width: 768px) {
+            .premium-sidebar { transform: translateX(-100%); width: 260px; }
+            .premium-sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-toggle { display: block; }
+            .dashboard-content { padding: 20px; }
+            .top-bar { padding: 15px 20px; }
+            .stats-grid { grid-template-columns: 1fr; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <div class="luxury-particles">
+        <div class="gold-particle"></div><div class="gold-particle"></div>
+        <div class="gold-particle"></div><div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+    </div>
+
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+    <div class="dashboard-container">
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <span class="logo-icon">🚢</span>
+                    <span class="logo-text">TrackMyVoyage</span>
+                </div>
+                <span class="admin-badge">Admin Portal</span>
+                <div class="sidebar-compass"></div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main Navigation</div>
+                    <div class="nav-item">
+                        <a href="/admin_home" class="nav-link active">
+                            <span class="nav-icon">🏠</span><span>Dashboard Home</span>
+                        </a>
+                        <a href="/admin_manage_authority" class="nav-link">
+                            <span class="nav-icon">👥</span><span>Manage Authority</span>
+                        </a>
+                        <a href="/admin_verify_ship_owners" class="nav-link">
+                            <span class="nav-icon">⚓</span><span>Verify Ship Owners</span>
+                        </a>
+                        <a href="/admin_view_detection" class="nav-link">
+                             <span class="nav-icon">🛰️</span>
+                             <span>View Detections</span>
+                        </a>
+                        <a href="/admin_view_complaints" class="nav-link">
+                            <span class="nav-icon">📋</span><span>View Complaints</span>
+                        </a>
+                        <a href="/logout_user" class="nav-link">
+                            <span class="nav-icon">🚪</span><span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="top-bar-content">
+                    <div>
+                        <h1 class="page-title"><span>⚓</span>Admin Dashboard</h1>
+                        <div class="breadcrumb">Home / Dashboard</div>
+                    </div>
+                    <div class="user-profile">
+                        <div class="profile-info">
+                            <div class="profile-name">Admin</div>
+                            <div class="profile-role">System Administrator</div>
+                        </div>
+                        <div class="profile-avatar">👑</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">👥</span>
+                        <div class="stat-number">{{a}}</div>
+                        <div class="stat-label">Total Authorities</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">⚓</span>
+                        <div class="stat-number">{{b}}</div>
+                        <div class="stat-label">Verified Ships</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">📋</span>
+                        <div class="stat-number">{{c}}</div>
+                        <div class="stat-label">Active Complaints</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🌊</span>
+                        <div class="stat-number">{{d}}</div>
+                        <div class="stat-label">Total Voyages</div>
+                    </div>
+                </div>
+
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <h2 class="welcome-title">⚓ Welcome to TrackMyVoyage Admin Portal</h2>
+                    <p class="welcome-subtitle">Manage your maritime operations with precision and excellence</p>
+                </div>
+
+                <!-- ===== USER STATUS TABLE ===== -->
+                <div class="section-header">
+                    <div class="section-title">🔍 User Login & Status</div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-bar">
+                    <span class="filter-label">🔎</span>
+                    <input type="text" class="search-box" id="searchInput"
+                        placeholder="Search username or email..." oninput="filterTable()">
+                    <select class="filter-select" id="roleFilter" onchange="filterTable()">
+                        <option value="all">All Roles</option>
+                        <option value="superuser">Superuser</option>
+                        <option value="staff">Staff</option>
+                        <option value="regular">Regular</option>
+                    </select>
+                    <select class="filter-select" id="statusFilter" onchange="filterTable()">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    <select class="filter-select" id="loginFilter" onchange="filterTable()">
+                        <option value="all">All Activity</option>
+                        <option value="recent">Recent (7 days)</option>
+                        <option value="never">Never Logged In</option>
+                    </select>
+                </div>
+
+                <!-- Table -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="table-card-title">👤 All Registered Users</div>
+                        <div class="table-count-badge" id="showing-count">Loading...</div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="userTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Active</th>
+                                    <th>Login Status</th>
+                                    <th>Last Login</th>
+                                    <th>Date Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr
+                                    data-username="{{ user.username|lower }}"
+                                    data-email="{{ user.email|lower }}"
+                                    data-role="{% if user.is_superuser %}superuser{% elif user.is_staff %}staff{% else %}regular{% endif %}"
+                                    data-active="{% if user.is_active %}active{% else %}inactive{% endif %}"
+                                    data-lastlogin-ts="{{ user.last_login|date:'U'|default:'0' }}"
+                                >
+                                    <td style="color:#64748b;">{{ forloop.counter }}</td>
+
+                                    <!-- User -->
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="user-avatar {% if user.is_superuser %}av-admin{% elif user.is_staff %}av-auth{% else %}av-user{% endif %}">
+                                                {% if user.is_superuser %}👑{% else %}{{ user.username|first|upper }}{% endif %}
+                                            </div>
+                                            <div>
+                                                <div class="u-name">{{ user.username }}</div>
+                                                <div class="u-email">{{ user.email|default:"—" }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Role -->
+                                    <td>
+                                        {% if user.is_superuser %}
+                                            <span class="badge b-super">👑 Superuser</span>
+                                        {% elif user.is_staff %}
+                                            <span class="badge b-staff">🔐 Staff</span>
+                                        {% else %}
+                                            <span class="badge b-reg">👤 Regular</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Active -->
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge b-active">✅ Active</span>
+                                        {% else %}
+                                            <span class="badge b-inactive">❌ Inactive</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Login Status (set by JS) -->
+                                    <td class="login-status-cell">
+                                        <span class="badge b-offline"><span class="bdot"></span>—</span>
+                                    </td>
+
+                                    <!-- Last Login -->
+                                    <td>
+                                        {% if user.last_login %}
+                                            <div class="ts-date">{{ user.last_login|date:"d M Y" }}</div>
+                                            <div class="ts-time">{{ user.last_login|date:"H:i" }} UTC</div>
+                                        {% else %}
+                                            <span class="never-txt">Never logged in</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Date Joined -->
+                                    <td>
+                                        <div class="ts-date">{{ user.date_joined|date:"d M Y" }}</div>
+                                        <div class="ts-time">{{ user.date_joined|date:"H:i" }} UTC</div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" style="text-align:center;padding:40px;color:#64748b;">No users found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- ===== END USER STATUS TABLE ===== -->
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-toggle');
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !toggle.contains(e.target) && sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) document.getElementById('sidebar').classList.remove('active');
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPath) link.classList.add('active');
+            });
+
+            // Mark login status for each row
+            const rows = document.querySelectorAll('#userTable tbody tr');
+            const now = Math.floor(Date.now() / 1000);
+            const sevenDays = 7 * 24 * 3600;
+
+            rows.forEach(row => {
+                const ts = parseInt(row.dataset.lastloginTs || '0');
+                const cell = row.querySelector('.login-status-cell');
+                if (ts === 0) {
+                    cell.innerHTML = `<span class="badge b-never">⚪ Never</span>`;
+                    row.dataset.recentlogin = 'never';
+                } else if ((now - ts) < sevenDays) {
+                    cell.innerHTML = `<span class="badge b-online"><span class="bdot"></span>Recently Online</span>`;
+                    row.dataset.recentlogin = 'recent';
+                } else {
+                    cell.innerHTML = `<span class="badge b-offline"><span class="bdot"></span>Offline</span>`;
+                    row.dataset.recentlogin = 'old';
+                }
+            });
+
+            updateCount();
+        });
+
+        function updateCount() {
+            const rows = document.querySelectorAll('#userTable tbody tr');
+            const visible = Array.from(rows).filter(r => r.style.display !== 'none').length;
+            document.getElementById('showing-count').textContent = `${visible} of ${rows.length} users`;
+        }
+
+        function filterTable() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const role   = document.getElementById('roleFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const login  = document.getElementById('loginFilter').value;
+
+            document.querySelectorAll('#userTable tbody tr').forEach(row => {
+                const matchSearch = row.dataset.username.includes(search) || row.dataset.email.includes(search);
+                const matchRole   = role === 'all'   || row.dataset.role === role;
+                const matchStatus = status === 'all' || row.dataset.active === status;
+                const matchLogin  = login === 'all'  ||
+                    (login === 'recent' && row.dataset.recentlogin === 'recent') ||
+                    (login === 'never'  && row.dataset.recentlogin === 'never');
+
+                row.style.display = (matchSearch && matchRole && matchStatus && matchLogin) ? '' : 'none';
+            });
+            updateCount();
+        }
+    </script>
+</body>
+</html>

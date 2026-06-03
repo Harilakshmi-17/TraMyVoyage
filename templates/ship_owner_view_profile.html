@@ -1,0 +1,356 @@
+{% include 'ship_owner_header.html' %}
+<br><br><br><br><br><br>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship Owner Profile - TrackMyVoyage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(55, 124, 251, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(49, 104, 112, 0.07) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .wave-top {
+            position: fixed;
+            top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, #377cfb, #316870, #5f9dd9, #fbbf24, #377cfb);
+            background-size: 300% 100%;
+            animation: waveShift 6s ease-in-out infinite;
+            z-index: 999;
+        }
+
+        @keyframes waveShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .premium-container {
+            padding: 48px 20px 60px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .unified-profile-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 48px 44px;
+            box-shadow:
+                0 4px 6px rgba(0,0,0,0.04),
+                0 20px 50px rgba(55,124,251,0.07);
+            position: relative;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .rope-border {
+            position: absolute;
+            left: 0; top: 20px; bottom: 20px; width: 5px;
+            background: linear-gradient(180deg, #377cfb, #316870, #5f9dd9);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .corner-anchor {
+            position: absolute;
+            top: 20px; right: 24px;
+            font-size: 32px; opacity: 0.1; user-select: none;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 32px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .profile-avatar-wrap {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(55,124,251,0.25);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px; font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+
+        h1::after {
+            content: '';
+            display: block; width: 48px; height: 3px;
+            background: linear-gradient(90deg, #377cfb, #316870);
+            border-radius: 2px;
+            margin: 10px auto 0;
+        }
+
+        .profile-subtitle {
+            color: #64748b; font-size: 14px; margin-top: 14px;
+        }
+
+        /* Messages */
+        .messages { margin-bottom: 24px; }
+        .message {
+            padding: 13px 16px; border-radius: 10px;
+            margin-bottom: 10px; text-align: center;
+            font-weight: 500; font-size: 13px;
+            animation: messageSlide 0.4s ease-out;
+        }
+        .message.error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .message.success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        /* Section */
+        .profile-section { margin-bottom: 36px; }
+
+        .section-title {
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: attr(data-icon);
+            width: 30px; height: 30px;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+        .section-title::after {
+            content: ''; flex: 1; height: 1px; background: #e2e8f0;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-item::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, #377cfb, #316870);
+            border-radius: 12px 12px 0 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .info-item:hover {
+            border-color: #bfdbfe;
+            background: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(55,124,251,0.1);
+        }
+        .info-item:hover::before { opacity: 1; }
+
+        .info-label {
+            font-size: 11px; font-weight: 600;
+            color: #94a3b8; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 6px;
+        }
+        .info-value {
+            font-size: 15px; font-weight: 500;
+            color: #1e293b; line-height: 1.4; word-break: break-word;
+        }
+
+        /* Document card */
+        .document-card {
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 14px;
+            padding: 24px;
+            display: flex; align-items: center; gap: 20px;
+        }
+        .doc-icon {
+            width: 52px; height: 52px; flex-shrink: 0;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.25);
+        }
+        .doc-info { flex: 1; }
+        .doc-title { font-size: 15px; font-weight: 600; color: #065f46; margin-bottom: 3px; }
+        .doc-desc { font-size: 13px; color: #6b7280; }
+        .doc-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px;
+            background: #ffffff; border: 1.5px solid #6ee7b7;
+            border-radius: 8px; color: #059669;
+            font-size: 13px; font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease; white-space: nowrap;
+        }
+        .doc-link:hover {
+            background: #059669; color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5,150,105,0.2);
+        }
+
+        /* Action card */
+        .action-card {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 14px;
+            padding: 24px;
+            display: flex; align-items: center; gap: 20px;
+        }
+        .act-icon {
+            width: 52px; height: 52px; flex-shrink: 0;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 12px rgba(251,191,36,0.25);
+        }
+        .act-info { flex: 1; }
+        .act-title { font-size: 15px; font-weight: 600; color: #92400e; margin-bottom: 3px; }
+        .act-desc { font-size: 13px; color: #6b7280; }
+        .act-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none; border-radius: 8px; color: #1f2937;
+            font-size: 13px; font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease; white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(251,191,36,0.3);
+        }
+        .act-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(251,191,36,0.4);
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .unified-profile-card { padding: 32px 20px; }
+            h1 { font-size: 24px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .document-card, .action-card { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wave-top"></div>
+
+    <div class="premium-container">
+        <div class="unified-profile-card">
+            <div class="rope-border"></div>
+            <div class="corner-anchor">⚓</div>
+
+            <div class="profile-header">
+                <div class="profile-avatar-wrap">👤</div>
+                <h1>My Profile</h1>
+                <p class="profile-subtitle">Ship Owner Account — TrackMyVoyage</p>
+
+                {% if messages %}
+                <div class="messages" style="margin-top:20px;">
+                    {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Personal Information -->
+            <div class="profile-section">
+                <div class="section-title" data-icon="👤">Personal Information</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">First Name</div>
+                        <div class="info-value">{{ a.first_name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Last Name</div>
+                        <div class="info-value">{{ a.last_name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">{{ a.email }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Phone Number</div>
+                        <div class="info-value">{{ a.phone }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Address</div>
+                        <div class="info-value">{{ a.address }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Documents -->
+            <div class="profile-section">
+                <div class="section-title" data-icon="📋">Verification Documents</div>
+                <div class="document-card">
+                    <div class="doc-icon">📄</div>
+                    <div class="doc-info">
+                        <div class="doc-title">Proof Document</div>
+                        <div class="doc-desc">Identity Verification Document</div>
+                    </div>
+                    <a href="{{ a.proof.url }}" target="_blank" class="doc-link">📄 View Document</a>
+                </div>
+            </div>
+
+            <!-- Profile Management -->
+            <div class="profile-section">
+                <div class="section-title" data-icon="⚙️">Profile Management</div>
+                <div class="action-card">
+                    <div class="act-icon">✏️</div>
+                    <div class="act-info">
+                        <div class="act-title">Update Profile</div>
+                        <div class="act-desc">Edit your personal information and documents</div>
+                    </div>
+                    <a href="/ship_owner_update_profile/{{ a.id }}" class="act-link">✏️ Update Profile</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
+
+{% include 'footer.html' %}

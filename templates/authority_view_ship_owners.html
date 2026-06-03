@@ -1,0 +1,142 @@
+{% include 'authority_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship Owners - TrackMyVoyage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8; min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(55,124,251,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(49,104,112,0.07) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .wave-top {
+            position: fixed; top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, #377cfb, #316870, #5f9dd9, #fbbf24, #377cfb);
+            background-size: 300% 100%;
+            animation: waveShift 6s ease-in-out infinite; z-index: 999;
+        }
+        @keyframes waveShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+        .premium-container { max-width: 1400px; margin: 0 auto; padding: 100px 24px 60px; }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 32px; flex-wrap: wrap; gap: 12px;
+        }
+
+        .page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #0f172a; }
+        .title-bar { width: 44px; height: 3px; background: linear-gradient(90deg, #377cfb, #316870); border-radius: 2px; margin: 8px 0 6px; }
+        .page-subtitle { color: #64748b; font-size: 14px; }
+        .owner-count {
+            background: rgba(55,124,251,0.1); color: #377cfb;
+            border: 1px solid rgba(55,124,251,0.2);
+            padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .owner-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(55,124,251,0.06);
+            transition: all 0.25s ease; position: relative; overflow: hidden;
+        }
+        .owner-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, #377cfb, #316870); border-radius: 18px 18px 0 0;
+        }
+        .owner-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(55,124,251,0.14); border-color: #bfdbfe; }
+
+        .card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .card-avatar {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            border-radius: 14px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 700; color: #fff;
+            box-shadow: 0 4px 12px rgba(55,124,251,0.25); flex-shrink: 0;
+        }
+        .card-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #0f172a; }
+
+        .info-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+        .info-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; opacity: 0.55; }
+        .info-text { font-size: 13px; color: #475569; line-height: 1.4; word-break: break-word; }
+
+        .card-divider { border: none; border-top: 1px solid #f1f5f9; margin: 14px 0; }
+        .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .proof-link {
+            display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+            color: #059669; font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.2s;
+        }
+        .proof-link:hover { background: #059669; color: #fff; }
+
+        .view-link {
+            display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px;
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+            color: #2563eb; font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.2s;
+        }
+        .view-link:hover { background: #2563eb; color: #fff; }
+
+        .empty-state { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #94a3b8; }
+        .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: 0.35; }
+
+        @media (max-width: 768px) { .premium-container { padding: 90px 16px 40px; } .card-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<br><br><br><br>
+    <div class="wave-top"></div>
+    <div class="premium-container">
+        <div class="page-header">
+            <div>
+                <p class="page-subtitle">All registered ship owners on the platform</p>
+            </div>
+            <span class="owner-count">{{ a|length }} owner{{ a|length|pluralize }}</span>
+        </div>
+
+        <div class="card-grid">
+            {% for i in a %}
+            <div class="owner-card">
+                <div class="card-top">
+                    <div class="card-avatar">{{ i.first_name|first|upper }}</div>
+                    <div class="card-name">{{ i.first_name }} {{ i.last_name }}</div>
+                </div>
+                <div class="info-row"><span class="info-icon">📧</span><span class="info-text">{{ i.email }}</span></div>
+                <div class="info-row"><span class="info-icon">📞</span><span class="info-text">{{ i.phone }}</span></div>
+                <div class="info-row"><span class="info-icon">🏠</span><span class="info-text">{{ i.address }}</span></div>
+                <hr class="card-divider">
+                <div class="card-actions">
+                    <a href="{{ i.proof.url }}" target="_blank" class="proof-link">📄 View Proof</a>
+                    <a href="/authority_view_ship_details/{{ i.id }}" class="view-link">🚢 Ship Details</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">🚢</div>
+                <p>No ship owners registered yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+<br><br><br><br>
+    {% include 'footer.html' %}
+</body>
+</html>

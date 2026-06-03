@@ -1,0 +1,358 @@
+{% include 'admin_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Detections - TrackMyVoyage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* CRITICAL: override anything admin_header may have set */
+        html, body {
+            overflow-x: visible !important;  /* never clip horizontally */
+            overflow-y: auto !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(45deg, #224247, #0f2427, #334155);
+            min-height: 100vh;
+        }
+
+        .ocean-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top, rgba(30,58,138,0.4) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom right, rgba(59,130,246,0.3) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom left, rgba(147,197,253,0.2) 0%, transparent 70%);
+            animation: oceanFlow 12s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+
+        .luxury-particles { position: fixed; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .gold-particle {
+            position: absolute; width: 6px; height: 6px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 50%; box-shadow: 0 0 10px rgba(251,191,36,0.5);
+            animation: luxuryFloat 8s ease-in-out infinite;
+        }
+        .gold-particle:nth-child(1) { left:15%; top:20%; animation-delay:0s; }
+        .gold-particle:nth-child(2) { left:85%; top:30%; animation-delay:2s; }
+        .gold-particle:nth-child(3) { left:25%; top:70%; animation-delay:4s; }
+        .gold-particle:nth-child(4) { left:75%; top:60%; animation-delay:6s; }
+
+        .nav-toggle {
+            display: none; position: fixed; top: 20px; left: 20px; z-index: 1001;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #fff; border: none; padding: 12px; border-radius: 12px;
+            cursor: pointer; font-size: 18px;
+        }
+
+        /* Page layout — pushes content right of the sidebar */
+        .premium-container {
+            margin-left: 280px;          /* sidebar width */
+            padding: 40px 30px;
+            min-height: 100vh;
+        }
+
+        .detection-container {
+            background: linear-gradient(145deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(148,163,184,0.2);
+            border-radius: 24px;
+            padding: 40px 36px 40px 46px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative;
+            /* CRITICAL: no overflow hidden here ever */
+        }
+
+        .rope-border {
+            position: absolute; left: 0; top: 20px; bottom: 20px; width: 6px;
+            background: repeating-linear-gradient(0deg,
+                #316870 0px, #316870 4px, #377cfb 4px, #5f9dd9 8px);
+            border-radius: 3px;
+        }
+
+        h4 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 30px; font-size: 32px; font-weight: 600; position: relative;
+        }
+        h4::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%;
+            transform: translateX(-50%); width: 60px; height: 2px;
+            background: linear-gradient(90deg, transparent, #377cfb, transparent);
+        }
+
+        /* ─────────────────────────────────────────
+           THE SCROLL SOLUTION
+           .table-wrapper  →  the scrollable box
+           .luxury-table   →  wide enough to force scroll
+        ───────────────────────────────────────── */
+        .scroll-hint {
+            color: #64748b; font-size: 12px;
+            text-align: right; margin: 14px 0 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto !important;   /* scroll when table wider than box */
+            overflow-y: visible;
+            border-radius: 12px;
+            /* Firefox scrollbar */
+            scrollbar-width: thin;
+            scrollbar-color: #377cfb #0f1c2e;
+        }
+
+        /* Chrome / Edge / Safari scrollbar — BIG and obvious */
+        .table-wrapper::-webkit-scrollbar {
+            height: 14px;
+        }
+        .table-wrapper::-webkit-scrollbar-track {
+            background: #0f1c2e;
+            border-radius: 10px;
+        }
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #377cfb, #316870);
+            border-radius: 10px;
+            border: 3px solid #0f1c2e;
+        }
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #5f9dd9;
+        }
+
+        .luxury-table {
+            border-collapse: collapse;
+            /* MUST be wider than .table-wrapper to trigger scroll */
+            min-width: 1600px;
+            background: linear-gradient(145deg, rgba(15,23,42,0.6), rgba(30,41,59,0.6));
+        }
+
+        .luxury-table th {
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #fff;
+            padding: 16px 18px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .luxury-table th:first-child { border-radius: 12px 0 0 0; }
+        .luxury-table th:last-child  { border-radius: 0 12px 0 0; }
+
+        .luxury-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(148,163,184,0.12);
+            color: #f1f5f9;
+            font-size: 13px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .luxury-table tbody tr:hover { background: rgba(55,124,251,0.09); }
+        .luxury-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Badges */
+        .ship-badge {
+            padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+            background: rgba(55,124,251,0.15); color: #7dd3fc;
+            border: 1px solid rgba(55,124,251,0.3);
+        }
+        .v-yes {
+            padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+            background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4);
+        }
+        .v-no {
+            padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+            background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4);
+        }
+        .p-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+            background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3);
+        }
+        .o-v {
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+            background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3);
+        }
+        .o-h {
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+            background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid rgba(236,72,153,0.3);
+        }
+        .conf-wrap { display: flex; align-items: center; gap: 8px; min-width: 160px; }
+        .conf-bg { flex: 1; height: 6px; border-radius: 3px; background: rgba(148,163,184,0.2); overflow: hidden; }
+        .conf-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg,#377cfb,#10b981); }
+        .conf-val { font-size: 11px; color: #94a3b8; min-width: 42px; text-align: right; }
+        .frame-link {
+            color: #377cfb; text-decoration: none; font-size: 12px; font-weight: 600;
+            padding: 5px 12px; border-radius: 8px; background: rgba(55,124,251,0.1);
+            transition: all 0.2s; display: inline-block;
+        }
+        .frame-link:hover { background: rgba(55,124,251,0.25); transform: translateY(-1px); }
+        .no-img  { color: #475569; font-size: 12px; font-style: italic; }
+        .dash    { color: #475569; }
+
+        /* footer hint that all cols are visible */
+        .all-cols-hint {
+            text-align: center; color: #334155; font-size: 11px;
+            margin-top: 10px; letter-spacing: 0.5px;
+        }
+
+        @keyframes oceanFlow {
+            0%   { transform: translate(-20px,-10px) rotate(0deg); }
+            100% { transform: translate(20px,10px) rotate(1deg); }
+        }
+        @keyframes luxuryFloat {
+            0%,100% { transform: translateY(0) scale(1); opacity: 0.7; }
+            50%     { transform: translateY(-30px) scale(1.1); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-toggle { display: block; }
+            .premium-container { margin-left: 0; padding: 80px 15px 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+    <div class="luxury-particles">
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+    </div>
+
+    <button class="nav-toggle" id="navToggle">☰</button>
+
+    <div class="premium-container">
+        <div class="detection-container">
+            <div class="rope-border"></div>
+
+            <h4>🛡️ View Detections</h4>
+
+            <p class="scroll-hint">⟵ &nbsp; Scroll left / right to see all 12 columns &nbsp; ⟶</p>
+
+            <!-- SCROLLABLE WRAPPER -->
+            <div class="table-wrapper">
+                <table class="luxury-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Video Name</th>
+                            <th>Detected By</th>
+                            <th>Ship Type</th>
+                            <th>Confidence</th>
+                            <th>Persons</th>
+                            <th>Border Violation</th>
+                            <th>Violation Type</th>
+                            <th>Orientation</th>
+                            <th>Frame No.</th>
+                            <th>Frame Image</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in a %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td title="{{ i.video_name }}">{{ i.video_name|truncatechars:28 }}</td>
+
+                            <td>
+                                {% if i.detected_by %}{{ i.detected_by.username }}
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.ship_type %}<span class="ship-badge">{{ i.ship_type }}</span>
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.confidence %}
+                                <div class="conf-wrap">
+                                    <div class="conf-bg">
+                                        <div class="conf-fill"
+                                             style="width:{% widthratio i.confidence 1 100 %}%"></div>
+                                    </div>
+                                    <span class="conf-val">{{ i.confidence|floatformat:2 }}</span>
+                                </div>
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td><span class="p-badge">👤 {{ i.persons_detected }}</span></td>
+
+                            <td>
+                                {% if i.border_violation %}<span class="v-yes">⚠ YES</span>
+                                {% else %}<span class="v-no">✓ NO</span>{% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.violation_type %}
+                                    <span style="font-size:12px;color:#cbd5e1;">{{ i.violation_type }}</span>
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.border_orientation == 'vertical' %}<span class="o-v">↕ Vertical</span>
+                                {% elif i.border_orientation == 'horizontal' %}<span class="o-h">↔ Horizontal</span>
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td style="text-align:center;">
+                                {% if i.frame_number %}{{ i.frame_number }}
+                                {% else %}<span class="dash">—</span>{% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.frame_image %}
+                                    <a href="{{ i.frame_image.url }}" target="_blank" class="frame-link">🖼 View Frame</a>
+                                {% else %}<span class="no-img">No image</span>{% endif %}
+                            </td>
+
+                            <td>
+                                <span style="color:#cbd5e1;font-size:12px;">{{ i.timestamp|date:"d M Y" }}</span><br>
+                                <span style="color:#64748b;font-size:11px;">{{ i.timestamp|date:"H:i:s" }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="12" style="text-align:center;padding:60px;color:#475569;">
+                                🔍 No detections found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <!-- end .table-wrapper -->
+
+            <p class="all-cols-hint">✓ All columns visible</p>
+        </div>
+    </div>
+
+    <script>
+        const navToggle = document.getElementById('navToggle');
+        const navSidebar = document.getElementById('navSidebar');
+        if (navToggle && navSidebar) {
+            navToggle.addEventListener('click', () => navSidebar.classList.toggle('open'));
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth <= 1024 &&
+                    !navSidebar.contains(e.target) &&
+                    !navToggle.contains(e.target)) {
+                    navSidebar.classList.remove('open');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

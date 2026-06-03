@@ -1,0 +1,15 @@
+names:
+  0: Aircraft Carrier
+  1: Bulkers
+  2: Car Carrier
+  3: Container Ship
+  4: Cruise
+  5: Destroyer (DDG)
+  6: Recreational
+  7: Sailboat
+  8: Submarine
+  9: Tugboat
+nc: 10
+path: /content/drive/MyDrive/Ships dataset
+train: train/images
+val: valid/images

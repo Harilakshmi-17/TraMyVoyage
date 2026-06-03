@@ -1,0 +1,431 @@
+{% include 'public_header.html' %}
+<br><br><br><br><br><br><br>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship Owner Registration Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle geometric background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(55, 124, 251, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(49, 104, 112, 0.08) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Wave decoration at top */
+        .wave-top {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #377cfb, #316870, #5f9dd9, #fbbf24, #377cfb);
+            background-size: 300% 100%;
+            animation: waveShift 6s ease-in-out infinite;
+            z-index: 999;
+        }
+
+        @keyframes waveShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .premium-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 40px 20px 60px;
+            position: relative;
+        }
+
+        .luxury-ship-portal {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 50px 48px;
+            box-shadow:
+                0 4px 6px rgba(0, 0, 0, 0.04),
+                0 20px 50px rgba(55, 124, 251, 0.08),
+                0 0 0 1px rgba(55, 124, 251, 0.05);
+            position: relative;
+            max-width: 640px;
+            width: 100%;
+        }
+
+        /* Accent left border */
+        .rope-border {
+            position: absolute;
+            left: 0;
+            top: 20px;
+            bottom: 20px;
+            width: 5px;
+            background: linear-gradient(180deg, #377cfb, #316870, #5f9dd9);
+            border-radius: 0 3px 3px 0;
+        }
+
+        /* Corner decoration */
+        .corner-anchor {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            font-size: 28px;
+            opacity: 0.12;
+            user-select: none;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 36px;
+            font-weight: 400;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 48px;
+            height: 3px;
+            background: linear-gradient(90deg, #377cfb, #316870);
+            border-radius: 2px;
+            margin: 10px auto 0;
+        }
+
+        /* Messages */
+        .messages { margin-bottom: 24px; }
+        .message {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+            animation: messageSlide 0.4s ease-out;
+        }
+        .message.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .message.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Form */
+        .premium-form { width: 100%; }
+
+        .form-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 14px;
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .form-grid.single-column {
+            grid-template-columns: 1fr;
+        }
+
+        .input-group { position: relative; }
+
+        .input-label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 7px;
+            font-size: 13px;
+            letter-spacing: 0.2px;
+        }
+
+        .luxury-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            color: #0f172a;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            transition: all 0.25s ease;
+        }
+        .luxury-input::placeholder { color: #94a3b8; }
+        .luxury-input:focus {
+            outline: none;
+            border-color: #377cfb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(55, 124, 251, 0.1);
+        }
+        .luxury-input:hover:not(:focus) {
+            border-color: #cbd5e1;
+        }
+
+        /* File input */
+        .file-input-wrapper { position: relative; width: 100%; }
+        .file-input { position: absolute; left: -9999px; }
+        .file-input-label {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 10px;
+            color: #64748b;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .file-input-label:hover {
+            border-color: #377cfb;
+            background: #eff6ff;
+            color: #377cfb;
+        }
+        .file-input-label.has-file {
+            border-style: solid;
+            border-color: #377cfb;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        .file-input-label::after { content: '📁'; font-size: 18px; }
+
+        /* Divider */
+        .form-divider {
+            border: none;
+            border-top: 1px solid #f1f5f9;
+            margin: 28px 0 20px;
+        }
+
+        /* Submit button */
+        .captain-button {
+            width: 100%;
+            background: linear-gradient(135deg, #377cfb 0%, #316870 100%);
+            color: #ffffff;
+            border: none;
+            padding: 15px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            box-shadow: 0 4px 15px rgba(55, 124, 251, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .captain-button::before { content: '⚓'; font-size: 16px; }
+        .captain-button::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+        .captain-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(55, 124, 251, 0.4);
+        }
+        .captain-button:hover::after { left: 100%; }
+        .captain-button:active { transform: translateY(0); }
+
+        /* Login link */
+        .login-hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .login-hint a {
+            color: #377cfb;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .login-hint a:hover { text-decoration: underline; }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            .luxury-ship-portal { padding: 36px 24px; }
+            .form-grid { grid-template-columns: 1fr; gap: 14px; }
+            h2 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wave-top"></div>
+
+    <div class="premium-container">
+        <div class="luxury-ship-portal">
+            <div class="rope-border"></div>
+            <div class="corner-anchor">⚓</div>
+
+            <h2>Ship Owner Registration</h2>
+            <p class="page-subtitle">Create your account to manage your vessels on TrackMyVoyage</p>
+
+            <div class="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="premium-form">
+                {% csrf_token %}
+
+                <div class="form-section-label">Personal Information</div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label">First Name</label>
+                        <input type="text" name="fname" class="luxury-input"
+                               placeholder="Enter first name" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Last Name</label>
+                        <input type="text" name="lname" class="luxury-input"
+                               placeholder="Enter last name" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label">Email Address</label>
+                        <input type="email" name="email" class="luxury-input"
+                               placeholder="your@email.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Phone Number</label>
+                        <input type="text" name="phone" class="luxury-input"
+                               placeholder="+91 00000 00000" required>
+                    </div>
+                </div>
+
+                <div class="form-grid single-column">
+                    <div class="input-group">
+                        <label class="input-label">Address</label>
+                        <input type="text" name="address" class="luxury-input"
+                               placeholder="Enter your complete address" required>
+                    </div>
+                </div>
+
+                <div class="form-section-label">Verification Document</div>
+
+                <div class="form-grid single-column">
+                    <div class="input-group">
+                        <label class="input-label">Proof Document</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" name="proof" id="proof" class="file-input" required>
+                            <label for="proof" class="file-input-label" id="proofLabel">
+                                <span id="proofText">Click to upload proof document</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <div class="form-section-label">Account Credentials</div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" name="username" class="luxury-input"
+                               placeholder="Choose a username" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" name="password" class="luxury-input"
+                               placeholder="Create a strong password" required>
+                    </div>
+                </div>
+
+                <button type="submit" name="submit" class="captain-button">
+                    Register Now
+                </button>
+            </form>
+
+            <p class="login-hint">Already have an account? <a href="/login">Sign in here</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('proof').addEventListener('change', function(e) {
+            const label = document.getElementById('proofLabel');
+            const text = document.getElementById('proofText');
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'Click to upload proof document';
+            text.textContent = fileName;
+            if (e.target.files[0]) {
+                label.classList.add('has-file');
+            } else {
+                label.classList.remove('has-file');
+            }
+        });
+    </script>
+</body>
+</html>
+
+{% include 'footer.html' %}

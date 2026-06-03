@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship & Person Detection - Enhanced Border System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #00ff88;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b8d4f0;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            margin: 20px;
+        }
+
+        .file-upload input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .file-upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.3);
+            background: linear-gradient(45deg, #00cc6a, #009952);
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .upload-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+            background: linear-gradient(45deg, #ee5a52, #dc4343);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .border-controls {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .border-controls h3 {
+            color: #ffc107;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-label {
+            color: #b8d4f0;
+            font-size: 0.95em;
+            min-width: 90px;
+            font-weight: 500;
+        }
+
+        .control-input {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            width: 80px;
+        }
+
+        .range-input {
+            width: 150px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #00ff88;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .range-input::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #00ff88;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .toggle-btn {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.3);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .orientation-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .orientation-btn {
+            padding: 8px 16px;
+            border: 2px solid rgba(255, 193, 7, 0.5);
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffc107;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 90px;
+        }
+
+        .orientation-btn:hover {
+            background: rgba(255, 193, 7, 0.1);
+            border-color: #ffc107;
+            transform: translateY(-1px);
+        }
+
+        .orientation-btn.active {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+            color: #000;
+            border-color: #ffc107;
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .video-section {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .video-header h2 {
+            color: #00ff88;
+            font-size: 1.5em;
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .stop-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3838);
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: linear-gradient(45deg, #ff3838, #ff1e1e);
+            transform: translateY(-1px);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #3742fa, #2f3542);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(45deg, #2f3542, #1e1f26);
+            transform: translateY(-1px);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .video-stream {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: #7f8c8d;
+            font-size: 1.2em;
+            text-align: center;
+            gap: 15px;
+        }
+
+        .placeholder-icon {
+            font-size: 3em;
+            color: #5a6c7d;
+        }
+
+        .alert-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            background: linear-gradient(to bottom, rgba(255, 0, 0, 0.9), transparent);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: alertPulse 1s infinite;
+        }
+
+        .alert-message {
+            color: white;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            max-height: 720px;
+            overflow-y: auto;
+        }
+
+        .stats-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-header h2 {
+            color: #00ff88;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00cc6a);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #b8d4f0;
+            font-size: 0.9em;
+        }
+
+        .alert-section {
+            background: rgba(255, 193, 7, 0.2);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .alert-section h3 {
+            color: #ffc107;
+            margin-bottom: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .orientation-indicator {
+            padding: 4px 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .alert-status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .alert-status.normal {
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+
+        .alert-status.warning {
+            color: #ffc107;
+            border: 1px solid #ffc107;
+            animation: warningPulse 2s infinite;
+        }
+
+        .alert-status.danger {
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            animation: dangerPulse 1s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .alert-log {
+            max-height: 160px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .alert-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85em;
+        }
+
+        .alert-entry:last-child {
+            border-bottom: none;
+        }
+
+        .alert-time {
+            color: #6c757d;
+        }
+
+        .alert-text {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .stat-title {
+            color: #00ff88;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9em;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #b8d4f0;
+        }
+
+        .stat-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .ship-types-section {
+            margin-top: 20px;
+        }
+
+        .ship-types-header {
+            color: #00ff88;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .ship-types-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .ship-type-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .ship-type-title {
+            color: #ffa502;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .ship-type-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 0.85em;
+        }
+
+        .ship-type-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ship-type-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .ship-type-count {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.8em;
+            padding: 10px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-processing {
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .status-stopped {
+            background: #ff4757;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .error-message {
+            background: rgba(255, 71, 87, 0.2);
+            border: 2px solid #ff4757;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ff4757;
+            text-align: center;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #00ff88;
+            text-align: center;
+        }
+
+        .alert-sound-select {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+
+        /* Custom scrollbar */
+        .stats-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .stats-section::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .stats-section::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.5);
+            border-radius: 3px;
+        }
+
+        .stats-section::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 136, 0.7);
+        }
+
+        .alert-log::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .alert-log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .alert-log::-webkit-scrollbar-thumb {
+            background: rgba(255, 193, 7, 0.5);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .control-group {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .orientation-controls {
+                justify-content: center;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ship-types-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>Ship & Person Detection System</h1>
+            <p>Advanced AI-powered detection with flexible horizontal and vertical border security monitoring</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <form id="uploadForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="file-upload">
+                    <input type="file" name="video" accept="video/*" id="videoInput" required>
+                    <label for="videoInput" class="file-upload-label">
+                        Choose Video File
+                    </label>
+                </div>
+                <button type="submit" class="upload-btn" id="uploadBtn">
+                    Start Detection
+                </button>
+            </form>
+            <div id="messageContainer"></div>
+        </div>
+
+        <!-- Enhanced Border Control Section -->
+        <div class="border-controls">
+            <h3>Border Security Control Center</h3>
+            
+            <!-- First row: Enable/Disable and Orientation -->
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">Border Line:</span>
+                    <button class="toggle-btn" id="toggleBorder" onclick="toggleBorderLine()">Enable</button>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Orientation:</span>
+                    <div class="orientation-controls">
+                        <button class="orientation-btn active" id="horizontalBtn" onclick="setBorderOrientation('horizontal')">
+                            Horizontal
+                        </button>
+                        <button class="orientation-btn" id="verticalBtn" onclick="setBorderOrientation('vertical')">
+                            Vertical
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Second row: Position and Sensitivity -->
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">Position:</span>
+                    <input type="range" id="borderPosition" class="range-input" min="10" max="90" value="50" onchange="updateBorderPosition()">
+                    <span id="borderPositionValue" style="min-width: 45px; color: #00ff88; font-weight: bold;">50%</span>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Alert Zone:</span>
+                    <input type="range" id="alertSensitivity" class="range-input" min="10" max="100" value="30" onchange="updateSensitivity()">
+                    <span id="sensitivityValue" style="min-width: 50px; color: #00ff88; font-weight: bold;">30px</span>
+                </div>
+            </div>
+            
+            <!-- Third row: Alert Sound Selection -->
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">Alert Sound:</span>
+                    <select id="alertSoundSelect" class="alert-sound-select" onchange="updateAlertSound()">
+                        <option value="beep" selected>Beep</option>
+                        <option value="siren">Siren</option>
+                        <option value="chime">Chime</option>
+                        <option value="security">Security Alarm</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-header">
+                    <h2>
+                        <span class="status-indicator" id="statusIndicator"></span>
+                        Live Detection Feed
+                    </h2>
+                    <div class="video-controls">
+                        <button class="control-btn stop-btn" onclick="stopPrediction()">Stop</button>
+                        <button class="control-btn reset-btn" onclick="resetSystem()">Reset</button>
+                    </div>
+                </div>
+                <div class="video-container" id="videoContainer">
+                    <div class="alert-overlay" id="alertOverlay">
+                        <div class="alert-message" id="alertMessage">ALERT - SHIP CROSSING BORDER</div>
+                    </div>
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <div class="placeholder-icon">📹</div>
+                        <div>Upload a video to start detection</div>
+                        <div style="font-size: 0.9em; color: #9aa0a6;">Configure border line settings above</div>
+                    </div>
+                    <img src="" alt="Detection Stream" class="video-stream" id="predictionStream" style="display: none;">
+                </div>
+            </div>
+
+            <!-- Enhanced Stats Section -->
+            <div class="stats-section">
+                <div class="stats-header">
+                    <h2>Detection Statistics</h2>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Ready to process video</div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Alert Status Section -->
+                <div class="alert-section">
+                    <h3>
+                        Border Alert Status
+                        <span class="orientation-indicator" id="orientationIndicator">HORIZONTAL</span>
+                    </h3>
+                    <div class="alert-status normal" id="alertStatus">
+                        SECURE - No border violations detected
+                    </div>
+                    <div class="alert-log" id="alertLog">
+                        <div class="alert-entry">
+                            <span class="alert-time">[System Ready]</span>
+                            <span class="alert-text">Border monitoring system initialized</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-title">Ship Detection</div>
+                        <div class="stat-item">
+                            <span class="stat-label">Current Ships:</span>
+                            <span class="stat-value" id="currentShips">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Detected:</span>
+                            <span class="stat-value" id="totalShips">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Border Violations:</span>
+                            <span class="stat-value" id="borderViolations">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Types Found:</span>
+                            <span class="stat-value" id="shipTypesCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-title">Person Detection</div>
+                        <div class="stat-item">
+                            <span class="stat-label">Current Persons:</span>
+                            <span class="stat-value" id="currentPersons">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Detected:</span>
+                            <span class="stat-value" id="totalPersons">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Processing Speed:</span>
+                            <span class="stat-value" id="processingSpeed">0 FPS</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Border Status:</span>
+                            <span class="stat-value" id="borderStatus">Disabled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ship-types-section">
+                    <div class="ship-types-header">Ship Type Analysis</div>
+                    <div class="ship-types-grid">
+                        <div class="ship-type-box">
+                            <div class="ship-type-title">Current Frame</div>
+                            <div id="currentShipTypesList">
+                                <div class="no-data">No ships in current frame</div>
+                            </div>
+                        </div>
+                        <div class="ship-type-box">
+                            <div class="ship-type-title">Total Detected</div>
+                            <div id="totalShipTypesList">
+                                <div class="no-data">No ships detected yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isProcessing = false;
+        let statsUpdateInterval;
+        let streamUpdateInterval;
+        let borderLineEnabled = false;
+        let borderOrientation = 'horizontal'; // 'horizontal' or 'vertical'
+        let borderPosition = 50; // percentage
+        let alertSensitivity = 30; // pixels
+        let borderViolationCount = 0;
+        let alertLog = [];
+        let lastAlertTime = 0;
+        let alertSoundType = 'beep'; // Default alert sound
+        let audioContext = null;
+        let oscillator = null;
+        let oscillator2 = null;
+        let gainNode = null;
+        let sirenInterval = null;
+        
+        // Ship type colors
+        const shipTypeColors = {
+            'Cargo': '#FF6B6B',
+            'Tanker': '#4ECDC4', 
+            'Passenger': '#45B7D1',
+            'Fishing': '#96CEB4',
+            'Naval': '#FFEAA7',
+            'Yacht': '#DDA0DD',
+            'Tugboat': '#98D8C8',
+            'Ship': '#00FF00',
+            'Container': '#FF8C42',
+            'Bulk Carrier': '#6C5CE7',
+            'Unknown': '#A4B0BE'
+        };
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatusIndicator(false);
+            resetStats();
+            updateBorderStatus();
+            updateOrientationIndicator();
+            updateAlertSound(); // Initialize alert sound
+        });
+        
+        // Handle form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (isProcessing) {
+                showMessage('Please wait for current processing to complete', 'error');
+                return;
+            }
+            
+            const videoFile = document.getElementById('videoInput').files[0];
+            
+            if (!videoFile) {
+                showMessage('Please select a video file', 'error');
+                return;
+            }
+            
+            // Validate file size
+            const maxSize = 500 * 1024 * 1024; // 500MB
+            if (videoFile.size > maxSize) {
+                showMessage('File size too large. Please select a file under 500MB', 'error');
+                return;
+            }
+            
+            uploadVideo();
+        });
+        
+        function uploadVideo() {
+            const formData = new FormData();
+            const videoFile = document.getElementById('videoInput').files[0];
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            formData.append('video', videoFile);
+            formData.append('border_enabled', borderLineEnabled);
+            formData.append('border_orientation', borderOrientation);
+            formData.append('border_position', borderPosition);
+            formData.append('alert_sensitivity', alertSensitivity);
+            formData.append('csrfmiddlewaretoken', csrfToken);
+            
+            // Update UI for uploading state
+            document.getElementById('uploadBtn').disabled = true;
+            document.getElementById('uploadBtn').innerHTML = 'Uploading...';
+            showMessage('Uploading video and configuring border settings...', 'info');
+            
+            fetch('/authority_ship_prediction/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(`Video uploaded successfully! Border: ${data.border_enabled ? data.border_orientation.toUpperCase() : 'DISABLED'}`, 'success');
+                    startPrediction();
+                } else {
+                    showMessage('Error: ' + (data.error || 'Upload failed'), 'error');
+                    resetUploadButton();
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showMessage('Upload failed. Please try again.', 'error');
+                resetUploadButton();
+            });
+        }
+        
+        function startPrediction() {
+            isProcessing = true;
+            updateStatusIndicator(true);
+            
+            // Show video stream
+            document.getElementById('videoPlaceholder').style.display = 'none';
+            document.getElementById('predictionStream').style.display = 'block';
+            document.getElementById('predictionStream').src = '/get_prediction_stream/?t=' + Date.now();
+            
+            // Start statistics updates
+            startStatsUpdates();
+            
+            // Update button
+            document.getElementById('uploadBtn').innerHTML = 'Processing...';
+            
+            // Reset alert system
+            resetAlertSystem();
+        }
+        
+        function setBorderOrientation(orientation) {
+            if (orientation === borderOrientation) return;
+            
+            borderOrientation = orientation;
+            
+            // Update UI
+            document.getElementById('horizontalBtn').classList.remove('active');
+            document.getElementById('verticalBtn').classList.remove('active');
+            document.getElementById(orientation + 'Btn').classList.add('active');
+            
+            updateOrientationIndicator();
+            updateBorderStatus();
+            
+            // Send update to server if processing
+            if (isProcessing) {
+                updateBorderSettings();
+            }
+            
+            // Update position label based on orientation
+            const positionLabel = document.querySelector('.control-label');
+            if (positionLabel && positionLabel.textContent === 'Position:') {
+                positionLabel.nextElementSibling.title = orientation === 'horizontal' ? 
+                    'Position from top of video' : 'Position from left of video';
+            }
+        }
+        
+        function updateOrientationIndicator() {
+            const indicator = document.getElementById('orientationIndicator');
+            indicator.textContent = borderOrientation.toUpperCase();
+            indicator.style.color = borderOrientation === 'horizontal' ? '#ffc107' : '#17a2b8';
+        }
+        
+        function startStatsUpdates() {
+            // Update stats every 2 seconds
+            if (statsUpdateInterval) {
+                clearInterval(statsUpdateInterval);
+            }
+            
+            statsUpdateInterval = setInterval(updateStats, 2000);
+            updateStats(); // Initial update
+        }
+        
+        function updateStats() {
+            if (!isProcessing) return;
+            
+            fetch('/get_prediction_stats/')
+                .then(response => response.json())
+                .then(data => {
+                    // Update basic stats
+                    document.getElementById('currentShips').textContent = data.current_ships || 0;
+                    document.getElementById('totalShips').textContent = data.total_ships || 0;
+                    document.getElementById('currentPersons').textContent = data.current_persons || 0;
+                    document.getElementById('totalPersons').textContent = data.total_persons || 0;
+                    document.getElementById('processingSpeed').textContent = (data.fps || 0) + ' FPS';
+                    
+                    // Update border violations
+                    document.getElementById('borderViolations').textContent = data.border_violations || 0;
+                    
+                    // Update progress
+                    const progress = data.progress_percentage || 0;
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('progressText').textContent = 
+                        `Frame ${data.current_frame || 0}/${data.total_frames || 0} (${progress.toFixed(1)}%)`;
+                    
+                    // Update ship types
+                    const totalShipTypesCount = Object.keys(data.ship_types || {}).length;
+                    document.getElementById('shipTypesCount').textContent = totalShipTypesCount;
+                    
+                    // Update current frame ship types
+                    updateShipTypesList('currentShipTypesList', data.current_ship_types || {}, false);
+                    
+                    // Update total ship types
+                    updateShipTypesList('totalShipTypesList', data.ship_types || {}, true);
+                    
+                    // Handle border alerts with orientation info
+                    if (data.border_alert && borderLineEnabled) {
+                        triggerBorderAlert(data.border_alert);
+                    }
+                    
+                    // Check if processing is complete
+                    if (!data.processing && data.current_frame === data.total_frames && data.total_frames > 0) {
+                        finishProcessing();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching stats:', error);
+                });
+        }
+        
+        function updateShipTypesList(containerId, shipTypes, showCounts) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            if (Object.keys(shipTypes).length === 0) {
+                const noData = document.createElement('div');
+                noData.className = 'no-data';
+                noData.textContent = containerId.includes('current') ? 
+                    'No ships in current frame' : 'No ships detected yet';
+                container.appendChild(noData);
+                return;
+            }
+            
+            Object.entries(shipTypes).forEach(([type, count]) => {
+                const color = shipTypeColors[type] || shipTypeColors['Unknown'];
+                
+                const item = document.createElement('div');
+                item.className = 'ship-type-item';
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'ship-type-name';
+                
+                const colorDiv = document.createElement('div');
+                colorDiv.className = 'ship-type-color';
+                colorDiv.style.backgroundColor = color;
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = type;
+                nameSpan.style.color = '#b8d4f0';
+                
+                nameDiv.appendChild(colorDiv);
+                nameDiv.appendChild(nameSpan);
+                item.appendChild(nameDiv);
+                
+                if (showCounts) {
+                    const countSpan = document.createElement('span');
+                    countSpan.className = 'ship-type-count';
+                    countSpan.textContent = count;
+                    item.appendChild(countSpan);
+                }
+                
+                container.appendChild(item);
+            });
+        }
+        
+        function toggleBorderLine() {
+            borderLineEnabled = !borderLineEnabled;
+            const toggleBtn = document.getElementById('toggleBorder');
+            
+            if (borderLineEnabled) {
+                toggleBtn.textContent = 'Disable';
+                toggleBtn.classList.add('active');
+            } else {
+                toggleBtn.textContent = 'Enable';
+                toggleBtn.classList.remove('active');
+                stopAlertSound(); // Stop siren when border is disabled
+            }
+            
+            updateBorderStatus();
+            
+            // Send update to server if processing
+            if (isProcessing) {
+                updateBorderSettings();
+            }
+        }
+        
+        function updateBorderPosition() {
+            borderPosition = document.getElementById('borderPosition').value;
+            document.getElementById('borderPositionValue').textContent = borderPosition + '%';
+            
+            if (isProcessing) {
+                updateBorderSettings();
+            }
+        }
+        
+        function updateSensitivity() {
+            alertSensitivity = document.getElementById('alertSensitivity').value;
+            document.getElementById('sensitivityValue').textContent = alertSensitivity + 'px';
+            
+            if (isProcessing) {
+                updateBorderSettings();
+            }
+        }
+        
+        function updateBorderSettings() {
+            const settings = {
+                border_enabled: borderLineEnabled,
+                border_orientation: borderOrientation,
+                border_position: borderPosition,
+                alert_sensitivity: alertSensitivity
+            };
+            
+            fetch('/update_border_settings/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify(settings)
+            })
+            .catch(error => {
+                console.error('Error updating border settings:', error);
+            });
+        }
+        
+        function updateBorderStatus() {
+            const statusElement = document.getElementById('borderStatus');
+            const alertStatusElement = document.getElementById('alertStatus');
+            
+            if (borderLineEnabled) {
+                statusElement.textContent = `${borderOrientation.toUpperCase()} Active`;
+                statusElement.style.color = '#28a745';
+                alertStatusElement.textContent = `MONITORING - ${borderOrientation.toUpperCase()} border line active`;
+                alertStatusElement.className = 'alert-status warning';
+            } else {
+                statusElement.textContent = 'Disabled';
+                statusElement.style.color = '#6c757d';
+                alertStatusElement.textContent = 'SECURE - No border violations detected';
+                alertStatusElement.className = 'alert-status normal';
+            }
+        }
+        
+        function updateAlertSound() {
+            stopAlertSound(); // Stop any existing sound
+            alertSoundType = document.getElementById('alertSoundSelect').value;
+            // Test the selected sound (short duration for testing)
+            if (alertSoundType === 'siren' || alertSoundType === 'security') {
+                playAlertSound(true); // Short test sound
+            } else {
+                playAlertSound();
+            }
+        }
+        
+        function playAlertSound(isTest = false) {
+            try {
+                // Stop any existing sound
+                stopAlertSound();
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioContext.createOscillator();
+                gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                let frequency = 800;
+                let duration = isTest ? 0.6 : Infinity; // Short for testing, infinite for actual alerts
+                let type = 'sine';
+                
+                // Customize sound based on alertSoundType
+                switch (alertSoundType) {
+                    case 'beep':
+                        frequency = borderOrientation === 'horizontal' ? 800 : 1000;
+                        type = 'sine';
+                        duration = 0.6;
+                        break;
+                    case 'siren':
+                        frequency = borderOrientation === 'horizontal' ? 500 : 700;
+                        type = 'sawtooth';
+                        if (!isTest) {
+                            // Continuous looping siren effect
+                            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                            sirenInterval = setInterval(() => {
+                                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                                oscillator.frequency.linearRampToValueAtTime(frequency + 300, audioContext.currentTime + 0.4);
+                                oscillator.frequency.linearRampToValueAtTime(frequency, audioContext.currentTime + 0.8);
+                            }, 800);
+                        } else {
+                            // Short test sound
+                            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                            oscillator.frequency.linearRampToValueAtTime(frequency + 300, audioContext.currentTime + 0.3);
+                            oscillator.frequency.linearRampToValueAtTime(frequency, audioContext.currentTime + 0.6);
+                        }
+                        break;
+                    case 'chime':
+                        frequency = borderOrientation === 'horizontal' ? 1000 : 1200;
+                        type = 'triangle';
+                        duration = 0.8;
+                        // Add a secondary tone for chime effect
+                        oscillator2 = audioContext.createOscillator();
+                        oscillator2.type = 'triangle';
+                        oscillator2.frequency.setValueAtTime(frequency * 1.5, audioContext.currentTime);
+                        oscillator2.connect(gainNode);
+                        oscillator2.start(audioContext.currentTime);
+                        if (duration !== Infinity) {
+                            oscillator2.stop(audioContext.currentTime + duration);
+                        }
+                        break;
+                    case 'security':
+                        frequency = borderOrientation === 'horizontal' ? 400 : 600;
+                        type = 'sawtooth';
+                        if (!isTest) {
+                            // Continuous looping security alarm effect
+                            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                            sirenInterval = setInterval(() => {
+                                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                                oscillator.frequency.linearRampToValueAtTime(frequency + 400, audioContext.currentTime + 0.25);
+                                oscillator.frequency.linearRampToValueAtTime(frequency, audioContext.currentTime + 0.5);
+                            }, 500);
+                        } else {
+                            // Short test sound
+                            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                            oscillator.frequency.linearRampToValueAtTime(frequency + 400, audioContext.currentTime + 0.25);
+                            oscillator.frequency.linearRampToValueAtTime(frequency, audioContext.currentTime + 0.5);
+                        }
+                        break;
+                }
+                
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                if (duration !== Infinity) {
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                }
+                
+                oscillator.start(audioContext.currentTime);
+                if (duration !== Infinity) {
+                    oscillator.stop(audioContext.currentTime + duration);
+                }
+            } catch (error) {
+                console.log('Audio not supported:', error);
+            }
+        }
+        
+        function stopAlertSound() {
+            if (sirenInterval) {
+                clearInterval(sirenInterval);
+                sirenInterval = null;
+            }
+            if (oscillator) {
+                oscillator.stop();
+                oscillator = null;
+            }
+            if (oscillator2) {
+                oscillator2.stop();
+                oscillator2 = null;
+            }
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+        }
+        
+        function triggerBorderAlert(alertData) {
+            const currentTime = Date.now();
+            
+            // Prevent spam alerts (minimum 3 seconds between alerts)
+            if (currentTime - lastAlertTime < 3000) {
+                return;
+            }
+            
+            lastAlertTime = currentTime;
+            borderViolationCount++;
+            
+            // Show overlay alert with orientation-specific message
+            const alertOverlay = document.getElementById('alertOverlay');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            const orientationText = borderOrientation.toUpperCase();
+            const violationType = alertData.violation_type || 'CROSSING_BORDER';
+            
+            let alertText = '';
+            if (violationType.includes('HORIZONTAL')) {
+                alertText = `ALERT - ${alertData.ship_type || 'SHIP'} CROSSING HORIZONTAL BORDER`;
+            } else if (violationType.includes('VERTICAL')) {
+                alertText = `ALERT - ${alertData.ship_type || 'SHIP'} CROSSING VERTICAL BORDER`;
+            } else if (violationType.includes('APPROACHING')) {
+                const direction = violationType.includes('ABOVE') ? 'from above' : 
+                                violationType.includes('BELOW') ? 'from below' :
+                                violationType.includes('LEFT') ? 'from left' : 'from right';
+                alertText = `WARNING - ${alertData.ship_type || 'SHIP'} approaching ${orientationText} border ${direction}`;
+            } else {
+                alertText = `ALERT - ${alertData.ship_type || 'SHIP'} CROSSING ${orientationText} BORDER`;
+            }
+            
+            alertMessage.textContent = alertText;
+            alertOverlay.style.display = 'flex';
+            
+            // Hide alert after 4 seconds
+            setTimeout(() => {
+                alertOverlay.style.display = 'none';
+            }, 4000);
+            
+            // Update alert status with enhanced info
+            const alertStatus = document.getElementById('alertStatus');
+            alertStatus.textContent = `VIOLATION DETECTED - ${alertData.ship_type || 'Ship'} crossed ${orientationText.toLowerCase()} border`;
+            alertStatus.className = 'alert-status danger';
+            
+            // Add to alert log with enhanced details
+            addAlertToLog(alertData);
+            
+            // Play alert sound
+            playAlertSound();
+        }
+        
+        function addAlertToLog(alertData) {
+            const alertLog = document.getElementById('alertLog');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const alertEntry = document.createElement('div');
+            alertEntry.className = 'alert-entry';
+            
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'alert-time';
+            timeSpan.textContent = `[${timestamp}] `;
+            
+            const textSpan = document.createElement('span');
+            textSpan.className = 'alert-text';
+            
+            const orientation = alertData.orientation || borderOrientation;
+            const violationType = alertData.violation_type || 'BORDER_VIOLATION';
+            const distance = Math.round(alertData.distance || 0);
+            
+            let logText = '';
+            if (violationType.includes('CROSSING')) {
+                logText = `${alertData.ship_type || 'Ship'} crossed ${orientation} border - Distance: ${distance}px`;
+            } else if (violationType.includes('APPROACHING')) {
+                const direction = violationType.includes('ABOVE') ? 'from above' : 
+                                violationType.includes('BELOW') ? 'from below' :
+                                violationType.includes('LEFT') ? 'from left' : 'from right';
+                logText = `${alertData.ship_type || 'Ship'} approaching ${orientation} border ${direction} - Distance: ${distance}px`;
+            } else {
+                logText = `${alertData.ship_type || 'Ship'} violated ${orientation} border - Distance: ${distance}px`;
+            }
+            
+            textSpan.textContent = logText;
+            
+            alertEntry.appendChild(timeSpan);
+            alertEntry.appendChild(textSpan);
+            
+            // Add to top of log
+            alertLog.insertBefore(alertEntry, alertLog.firstChild);
+            
+            // Keep only last 10 entries
+            while (alertLog.children.length > 10) {
+                alertLog.removeChild(alertLog.lastChild);
+            }
+            
+            // Scroll to top
+            alertLog.scrollTop = 0;
+        }
+        
+        function resetAlertSystem() {
+            borderViolationCount = 0;
+            lastAlertTime = 0;
+            
+            // Reset alert status
+            updateBorderStatus();
+            
+            // Clear alert log except system message
+            const alertLog = document.getElementById('alertLog');
+            alertLog.innerHTML = `
+                <div class="alert-entry">
+                    <span class="alert-time">[System Ready]</span>
+                    <span class="alert-text">Border monitoring system initialized - ${borderOrientation.toUpperCase()} mode</span>
+                </div>
+            `;
+            
+            // Hide alert overlay
+            document.getElementById('alertOverlay').style.display = 'none';
+            
+            // Stop any ongoing siren
+            stopAlertSound();
+        }
+        
+        function stopPrediction() {
+            if (!isProcessing) return;
+            
+            fetch('/stop_prediction/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Prediction stopped successfully', 'success');
+                    finishProcessing();
+                } else {
+                    showMessage('Error stopping prediction', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error stopping prediction:', error);
+                finishProcessing(); // Force stop on error
+            });
+            
+            // Stop the siren
+            stopAlertSound();
+        }
+        
+        function finishProcessing() {
+            isProcessing = false;
+            updateStatusIndicator(false);
+            
+            // Stop stats updates
+            if (statsUpdateInterval) {
+                clearInterval(statsUpdateInterval);
+            }
+            
+            // Update UI
+            resetUploadButton();
+            document.getElementById('progressText').textContent = 'Processing complete';
+            showMessage(`Detection completed successfully! Border violations: ${borderViolationCount}`, 'success');
+            
+            // Update alert status to show final summary
+            const alertStatus = document.getElementById('alertStatus');
+            if (borderViolationCount > 0) {
+                alertStatus.textContent = `COMPLETED - ${borderViolationCount} ${borderOrientation} border violations detected`;
+                alertStatus.className = 'alert-status warning';
+            } else {
+                alertStatus.textContent = `COMPLETED - No ${borderOrientation} border violations detected`;
+                alertStatus.className = 'alert-status normal';
+            }
+            
+            // Stop the siren
+            stopAlertSound();
+        }
+        
+        function resetSystem() {
+            if (isProcessing) {
+                stopPrediction();
+            }
+            
+            // Reset UI
+            document.getElementById('videoPlaceholder').style.display = 'flex';
+            document.getElementById('predictionStream').style.display = 'none';
+            document.getElementById('predictionStream').src = '';
+            document.getElementById('alertOverlay').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('uploadForm').reset();
+            resetUploadButton();
+            
+            // Reset stats
+            resetStats();
+            
+            // Reset alert system
+            resetAlertSystem();
+            
+            // Clear messages
+            document.getElementById('messageContainer').innerHTML = '';
+            
+            showMessage('System reset successfully', 'success');
+            
+            // Stop the siren
+            stopAlertSound();
+        }
+        
+        function resetStats() {
+            document.getElementById('currentShips').textContent = '0';
+            document.getElementById('totalShips').textContent = '0';
+            document.getElementById('currentPersons').textContent = '0';
+            document.getElementById('totalPersons').textContent = '0';
+            document.getElementById('processingSpeed').textContent = '0 FPS';
+            document.getElementById('shipTypesCount').textContent = '0';
+            document.getElementById('borderViolations').textContent = '0';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressText').textContent = 'Ready to process video';
+            
+            // Reset ship type lists
+            document.getElementById('currentShipTypesList').innerHTML = '<div class="no-data">No ships in current frame</div>';
+            document.getElementById('totalShipTypesList').innerHTML = '<div class="no-data">No ships detected yet</div>';
+        }
+        
+        function resetUploadButton() {
+            document.getElementById('uploadBtn').disabled = false;
+            document.getElementById('uploadBtn').innerHTML = 'Start Detection';
+        }
+        
+        function updateStatusIndicator(processing) {
+            const indicator = document.getElementById('statusIndicator');
+            if (processing) {
+                indicator.className = 'status-indicator status-processing';
+            } else {
+                indicator.className = 'status-indicator status-stopped';
+            }
+        }
+        
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            
+            messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+            messageDiv.textContent = message;
+            
+            container.innerHTML = '';
+            container.appendChild(messageDiv);
+            
+            // Auto-hide success messages after 6 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 6000);
+            }
+        }
+        
+        // Handle stream errors
+        document.getElementById('predictionStream').addEventListener('error', function() {
+            console.log('Stream ended or error occurred');
+            if (isProcessing) {
+                setTimeout(() => {
+                    finishProcessing();
+                }, 2000);
+            }
+        });
+        
+        // Handle page unload
+        window.addEventListener('beforeunload', function() {
+            if (isProcessing) {
+                navigator.sendBeacon('/stop_prediction/', JSON.stringify({}));
+            }
+            stopAlertSound();
+        });
+        
+        // Add keyboard shortcuts for quick orientation switching
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey) {
+                if (e.key === 'h' || e.key === 'H') {
+                    setBorderOrientation('horizontal');
+                    e.preventDefault();
+                } else if (e.key === 'v' || e.key === 'V') {
+                    setBorderOrientation('vertical');
+                    e.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

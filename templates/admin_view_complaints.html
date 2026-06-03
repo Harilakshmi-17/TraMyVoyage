@@ -1,0 +1,580 @@
+{% include 'admin_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Complaints Management Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(45deg, #224247, #0f2427, #334155);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Premium animated ocean background */
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at top, rgba(30, 58, 138, 0.4) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom right, rgba(59, 130, 246, 0.3) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom left, rgba(147, 197, 253, 0.2) 0%, transparent 70%);
+            animation: oceanFlow 12s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+
+        /* Luxury floating elements */
+        .luxury-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .gold-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            animation: luxuryFloat 8s ease-in-out infinite;
+        }
+
+        .gold-particle:nth-child(1) { left: 15%; top: 20%; animation-delay: 0s; }
+        .gold-particle:nth-child(2) { left: 85%; top: 30%; animation-delay: 2s; }
+        .gold-particle:nth-child(3) { left: 25%; top: 70%; animation-delay: 4s; }
+        .gold-particle:nth-child(4) { left: 75%; top: 60%; animation-delay: 6s; }
+
+        /* Premium Navigation Sidebar */
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg,
+                rgba(15, 23, 42, 0.98),
+                rgba(30, 41, 59, 0.98),
+                rgba(51, 65, 85, 0.98)
+            );
+            backdrop-filter: blur(20px);
+            border-right: 2px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            text-align: center;
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .nav-subtitle {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 30px;
+        }
+
+        .nav-section-title {
+            color: #377cfb;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(55, 124, 251, 0.2);
+        }
+
+        .nav-item {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 2px 10px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: linear-gradient(135deg,
+                rgba(55, 124, 251, 0.1),
+                rgba(95, 157, 217, 0.1)
+            );
+            color: #377cfb;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .nav-item::before {
+            content: attr(data-icon);
+            margin-right: 10px;
+            font-size: 16px;
+        }
+
+        .nav-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(55, 124, 251, 0.3);
+        }
+
+        .premium-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px 40px 400px;
+            position: relative;
+        }
+
+        .complaints-container {
+            background: linear-gradient(145deg,
+                rgba(15, 23, 42, 0.95),
+                rgba(30, 41, 59, 0.95)
+            );
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            max-width: 1400px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Luxury rope border */
+        .rope-border {
+            position: absolute;
+            left: 0;
+            top: 20px;
+            bottom: 20px;
+            width: 6px;
+            background: repeating-linear-gradient(
+                0deg,
+                #316870 0px,
+                #316870 4px,
+                #377cfb 4px,
+                #5f9dd9 8px
+            );
+            border-radius: 3px;
+            box-shadow: 2px 0 8px rgba(51, 65, 85, 0.3);
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #377cfb, transparent);
+        }
+
+        .messages {
+            margin-bottom: 30px;
+        }
+
+        .message {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: messageSlide 0.5s ease-out;
+        }
+
+        .message.error {
+            background: linear-gradient(135deg,
+                rgba(220, 38, 38, 0.2),
+                rgba(185, 28, 28, 0.2)
+            );
+            color: #fca5a5;
+            border-color: rgba(220, 38, 38, 0.3);
+        }
+
+        .message.success {
+            background: linear-gradient(135deg,
+                rgba(34, 197, 94, 0.2),
+                rgba(21, 128, 61, 0.2)
+            );
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        /* Premium table styles */
+        .luxury-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: linear-gradient(145deg,
+                rgba(15, 23, 42, 0.6),
+                rgba(30, 41, 59, 0.6)
+            );
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .luxury-table th {
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #1f2937;
+            padding: 20px 12px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .luxury-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            color: #f1f5f9;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .luxury-table tr:hover {
+            background: linear-gradient(145deg,
+                rgba(30, 41, 59, 0.4),
+                rgba(51, 65, 85, 0.4)
+            );
+        }
+
+        .luxury-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Premium form styles */
+        .reply-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .reply-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 15px;
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            background: linear-gradient(145deg,
+                rgba(15, 23, 42, 0.8),
+                rgba(30, 41, 59, 0.8)
+            );
+            color: #f1f5f9;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .reply-input:focus {
+            outline: none;
+            border-color: #377cfb;
+            box-shadow: 0 0 0 3px rgba(55, 124, 251, 0.1);
+        }
+
+        .reply-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .reply-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(55, 124, 251, 0.2);
+        }
+
+        .reply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(55, 124, 251, 0.3);
+        }
+
+        .reply-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Status styling */
+        .reply-text {
+            color: #86efac;
+            font-weight: 500;
+            padding: 8px 16px;
+            background: linear-gradient(135deg,
+                rgba(34, 197, 94, 0.1),
+                rgba(21, 128, 61, 0.1)
+            );
+            border-radius: 12px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .pending-status {
+            color: #fbbf24;
+            font-style: italic;
+        }
+
+        /* Premium animations */
+        @keyframes oceanFlow {
+            0% { transform: translate(-20px, -10px) rotate(0deg); }
+            100% { transform: translate(20px, 10px) rotate(1deg); }
+        }
+
+        @keyframes luxuryFloat {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
+            50% { transform: translateY(-30px) scale(1.1); opacity: 1; }
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .nav-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .nav-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .premium-container {
+                padding: 80px 20px 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .complaints-container {
+                padding: 30px 20px;
+                margin: 15px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .luxury-table {
+                font-size: 12px;
+            }
+
+            .luxury-table th,
+            .luxury-table td {
+                padding: 10px 8px;
+            }
+
+            .reply-form {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .reply-input {
+                min-width: 100%;
+            }
+
+            .reply-btn {
+                width: 100%;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .premium-container {
+                padding: 80px 10px 40px;
+            }
+
+            /* Stack table for very small screens */
+            .luxury-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+
+    <div class="luxury-particles">
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+    </div>
+
+    <!-- Mobile Navigation Toggle -->
+    <button class="nav-toggle" id="navToggle">☰</button>
+
+    <div class="premium-container">
+        <!-- Complaints Table -->
+        <div class="complaints-container">
+            <div class="rope-border"></div>
+
+            <h2>📧 Complaints Management</h2>
+
+            <div class="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <table class="luxury-table">
+                <thead>
+                    <tr>
+                        <th>Sl.No</th>
+                        <th>Send by</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Reply</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in a %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ i.USER.username }}</td>
+                        <td>{{ i.title }}</td>
+                        <td>{{ i.description }}</td>
+                        <td>{{ i.date }}</td>
+                        <td>
+                            {% if i.reply == 'pending' %}
+                            <form method="post" class="reply-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="id" value="{{ i.id }}">
+                                <input type="text" name="reply" placeholder="Enter your response" required class="reply-input">
+                                <input type="submit" name="submit" value="Send" class="reply-btn">
+                            </form>
+                            {% else %}
+                            <div class="reply-text">{{ i.reply }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Mobile navigation toggle
+        const navToggle = document.getElementById('navToggle');
+        const navSidebar = document.getElementById('navSidebar');
+
+        if (navToggle && navSidebar) {
+            navToggle.addEventListener('click', () => {
+                navSidebar.classList.toggle('open');
+            });
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth <= 1024) {
+                    if (!navSidebar.contains(e.target) && !navToggle.contains(e.target)) {
+                        navSidebar.classList.remove('open');
+                    }
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 1024) {
+                    navSidebar.classList.remove('open');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

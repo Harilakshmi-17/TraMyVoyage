@@ -1,0 +1,467 @@
+{% include 'admin_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Ship Details</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(45deg, #224247, #0f2427, #334155);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Premium animated ocean background */
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at top, rgba(30, 58, 138, 0.4) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom right, rgba(59, 130, 246, 0.3) 0%, transparent 70%),
+                radial-gradient(ellipse at bottom left, rgba(147, 197, 253, 0.2) 0%, transparent 70%);
+            animation: oceanFlow 12s ease-in-out infinite alternate;
+            z-index: -2;
+        }
+
+        /* Luxury floating elements */
+        .luxury-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .gold-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            animation: luxuryFloat 8s ease-in-out infinite;
+        }
+
+        .gold-particle:nth-child(1) { left: 15%; top: 20%; animation-delay: 0s; }
+        .gold-particle:nth-child(2) { left: 85%; top: 30%; animation-delay: 2s; }
+        .gold-particle:nth-child(3) { left: 25%; top: 70%; animation-delay: 4s; }
+        .gold-particle:nth-child(4) { left: 75%; top: 60%; animation-delay: 6s; }
+
+        /* .premium-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px 40px 300px;
+            position: relative;
+        } */
+
+       .premium-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    box-sizing: border-box;
+
+    /* instead of margin-left, use width calc */
+    width: calc(100% - 300px); 
+    margin-left: 300px; /* keeps space for sidebar */
+    overflow-x: hidden; /* prevents pushing content out */
+}
+
+.ships-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    width: 100%; /* prevent overflow */
+    max-width: 100%; /* remove 1400px cap so it stays within container */
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+
+        .luxury-ship-header {
+            background: linear-gradient(145deg,
+                rgba(15, 23, 42, 0.95),
+                rgba(30, 41, 59, 0.95)
+            );
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            max-width: 1400px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        /* Premium decorative elements */
+        .ship-crown {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow:
+                0 10px 30px rgba(251, 191, 36, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            animation: crownGlow 3s ease-in-out infinite alternate;
+        }
+
+        .ship-crown::after {
+            content: '🚢';
+        }
+
+        h4 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            background: linear-gradient(135deg, #5f9dd9, #377cfb, #316870);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        h4::before {
+            content: '⚓';
+            margin-right: 15px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h4::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #377cfb, transparent);
+            border-radius: 2px;
+        }
+
+        /* Card Grid Layout */
+        /* .ships-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            width: 100%;
+            padding: 0 20px;
+        } */
+
+        /* Premium Ship Card */
+        .ship-card {
+            background: linear-gradient(145deg,
+                rgba(15, 23, 42, 0.95),
+                rgba(30, 41, 59, 0.95)
+            );
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .ship-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(55, 124, 251, 0.3);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card decorative elements */
+        .card-serial {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            box-shadow: 0 2px 6px rgba(55, 124, 251, 0.3);
+        }
+
+        /* Ship Image */
+        .ship-image-container {
+            text-align: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .ship-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .ship-image:hover {
+            transform: scale(1.02);
+            border-color: rgba(55, 124, 251, 0.3);
+        }
+
+        /* Ship Title */
+        .ship-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+        }
+
+        /* Ship Details Grid */
+        .ship-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: rgba(55, 124, 251, 0.1);
+            border-color: rgba(55, 124, 251, 0.2);
+        }
+
+        .detail-label {
+            font-size: 10px;
+            font-weight: 500;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        /* Action Buttons */
+        .ship-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .premium-link {
+            flex: 1;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #377cfb, #316870);
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .premium-link.insurance {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .premium-link.certificate {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .premium-link:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        /* Premium animations */
+        @keyframes oceanFlow {
+            0% { transform: translate(-20px, -10px) rotate(0deg); }
+            100% { transform: translate(20px, 10px) rotate(1deg); }
+        }
+
+        @keyframes luxuryFloat {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
+            50% { transform: translateY(-30px) scale(1.1); opacity: 1; }
+        }
+
+        @keyframes crownGlow {
+            0% { box-shadow: 0 10px 30px rgba(49, 104, 112, 0.4); }
+            100% { box-shadow: 0 15px 40px rgba(49, 104, 112, 0.6); }
+        }
+
+        @keyframes anchorSway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .premium-container {
+                padding: 40px 20px;
+            }
+            
+            .ships-grid {
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .ships-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .ship-card {
+                padding: 20px;
+            }
+
+            h4 {
+                font-size: 32px;
+            }
+
+            .ship-crown {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .ship-title {
+                font-size: 22px;
+            }
+
+            .ship-details {
+                grid-template-columns: 1fr;
+            }
+
+            .ship-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ships-grid {
+                grid-template-columns: 1fr;
+                padding: 0 10px;
+            }
+
+            .ship-image {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg"></div>
+
+    <div class="luxury-particles">
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+        <div class="gold-particle"></div>
+    </div>
+
+    <div class="premium-container">
+        <div class="luxury-ship-header">
+            <div class="ship-crown"></div>
+            <h4>Fleet Overview</h4>
+        </div>
+
+        <div class="ships-grid">
+            {% for i in a %}
+            <div class="ship-card">
+                <div class="card-serial">{{ forloop.counter }}</div>
+
+                <div class="ship-image-container">
+                    <img src="{{ i.image.url }}" alt="{{ i.ship_name }}" class="ship-image" />
+                </div>
+
+                <h3 class="ship-title">{{ i.ship_name }}</h3>
+
+                <div class="ship-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Type</div>
+                        <div class="detail-value">{{ i.type }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Registration</div>
+                        <div class="detail-value">{{ i.registration_no }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Length</div>
+                        <div class="detail-value">{{ i.length }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Width</div>
+                        <div class="detail-value">{{ i.width }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Built Year</div>
+                        <div class="detail-value">{{ i.built_year }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Engine Type</div>
+                        <div class="detail-value">{{ i.engine_type }}</div>
+                    </div>
+                </div>
+
+                <div class="ship-actions">
+                    <a href="{{ i.insurance_file.url }}" target="_blank" class="premium-link insurance">
+                        Insurance
+                    </a>
+                    <a href="{{ i.certificate_file.url }}" target="_blank" class="premium-link certificate">
+                        Certificate
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

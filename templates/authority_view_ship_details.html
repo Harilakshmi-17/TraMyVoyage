@@ -1,0 +1,179 @@
+{% include 'authority_header.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship Details - TrackMyVoyage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { font-family: 'Inter', sans-serif; background: #f0f4f8; min-height: 100vh; overflow-x: hidden; }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(55,124,251,0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(49,104,112,0.07) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .wave-top {
+            position: fixed; top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, #377cfb, #316870, #5f9dd9, #fbbf24, #377cfb);
+            background-size: 300% 100%; animation: waveShift 6s ease-in-out infinite; z-index: 999;
+        }
+        @keyframes waveShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+        .premium-container { max-width: 1400px; margin: 0 auto; padding: 100px 24px 60px; }
+
+        /* Page header */
+        .page-header { margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #0f172a; }
+        .title-bar { width: 44px; height: 3px; background: linear-gradient(90deg, #377cfb, #316870); border-radius: 2px; margin: 8px 0 6px; }
+        .page-subtitle { color: #64748b; font-size: 14px; }
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px; background: #ffffff; border: 1px solid #e2e8f0;
+            border-radius: 10px; color: #377cfb; font-size: 13px; font-weight: 600;
+            text-decoration: none; transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .back-btn:hover { background: #eff6ff; border-color: #bfdbfe; }
+
+        /* Table card */
+        .table-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 20px 50px rgba(55,124,251,0.07);
+            overflow: hidden; position: relative;
+        }
+
+        .table-card-header {
+            padding: 20px 28px; border-bottom: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-card-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; color: #0f172a; }
+        .ship-count {
+            background: rgba(55,124,251,0.1); color: #377cfb;
+            border: 1px solid rgba(55,124,251,0.2);
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+
+        .luxury-table { width: 100%; border-collapse: collapse; }
+        .luxury-table thead tr { background: #f8fafc; }
+        .luxury-table th {
+            padding: 13px 16px; text-align: left;
+            color: #94a3b8; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+        }
+        .luxury-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.2s; }
+        .luxury-table tbody tr:hover { background: #f8fafc; }
+        .luxury-table tbody tr:last-child { border-bottom: none; }
+        .luxury-table td { padding: 14px 16px; color: #334155; font-size: 13px; vertical-align: middle; }
+
+        .ship-name-cell { font-weight: 600; color: #0f172a; }
+        .ship-reg { color: #94a3b8; font-size: 11px; margin-top: 2px; }
+
+        .type-badge {
+            display: inline-block; padding: 3px 8px;
+            background: #f0f9ff; border: 1px solid #bae6fd;
+            border-radius: 6px; color: #0284c7; font-size: 11px; font-weight: 500;
+        }
+
+        .ship-thumb {
+            width: 90px; height: 60px; object-fit: cover;
+            border-radius: 8px; border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            transition: transform 0.2s; cursor: pointer;
+        }
+        .ship-thumb:hover { transform: scale(1.08); }
+
+        .doc-link {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 5px 10px; background: #f0fdf4; border: 1px solid #bbf7d0;
+            border-radius: 6px; color: #059669; font-size: 11px; font-weight: 600;
+            text-decoration: none; transition: all 0.2s; white-space: nowrap;
+        }
+        .doc-link:hover { background: #059669; color: #fff; }
+
+        .empty-state { padding: 60px 20px; text-align: center; color: #94a3b8; }
+        .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+
+        @media (max-width: 768px) {
+            .premium-container { padding: 90px 16px 40px; }
+            .luxury-table th, .luxury-table td { padding: 10px 10px; }
+        }
+    </style>
+</head>
+<body><br><br><br><br>
+
+    <div class="wave-top"></div>
+    <div class="premium-container">
+        <div class="page-header">
+            <div>
+
+                <p class="page-subtitle">Registered ships for this owner</p>
+            </div>
+            <a href="javascript:history.back()" class="back-btn">← Back to Owners</a>
+        </div>
+
+        <div class="table-card">
+            <div class="table-card-header">
+                <div class="table-card-title">Fleet Registry</div>
+                <span class="ship-count">{{ a|length }} ship{{ a|length|pluralize }}</span>
+            </div>
+            <div class="table-wrapper">
+                <table class="luxury-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Ship</th>
+                            <th>Type</th>
+                            <th>Engine</th>
+                            <th>Dimensions</th>
+                            <th>Built</th>
+                            <th>Image</th>
+                            <th>Insurance</th>
+                            <th>Certificate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in a %}
+                        <tr>
+                            <td style="color:#94a3b8;font-weight:600;">{{ forloop.counter }}</td>
+                            <td>
+                                <div class="ship-name-cell">{{ i.ship_name }}</div>
+                                <div class="ship-reg">{{ i.registration_no }}</div>
+                            </td>
+                            <td><span class="type-badge">{{ i.type }}</span></td>
+                            <td style="font-size:12px;color:#475569;">{{ i.engine_type }}</td>
+                            <td style="font-size:12px;color:#475569;white-space:nowrap;">{{ i.length }}m × {{ i.width }}m</td>
+                            <td style="color:#64748b;">{{ i.built_year }}</td>
+                            <td><img src="{{ i.image.url }}" alt="Ship image" class="ship-thumb" /></td>
+                            <td><a href="{{ i.insurance_file.url }}" target="_blank" class="doc-link">📋 Insurance</a></td>
+                            <td><a href="{{ i.certificate_file.url }}" target="_blank" class="doc-link">📜 Certificate</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <div class="empty-icon">🚢</div>
+                                    <p>No ships registered for this owner.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div><br><br><br><br>
+
+    {% include 'footer.html' %}
+</body>
+</html>
